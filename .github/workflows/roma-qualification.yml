@@ -47,6 +47,10 @@ jobs:
           owner: tomato-bazel
           repositories: roma
           permission-contents: read
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
       - name: Prepare isolated Roma environment
         id: environment
         shell: bash
@@ -55,7 +59,8 @@ jobs:
           scratch=$(mktemp -d "$RUNNER_TEMP/qualification-roma.XXXXXX")
           mkdir "$scratch/home" "$scratch/bin"
           ln -s "$(command -v gh)" "$scratch/bin/gh"
-          isolated_path="$scratch/bin:/usr/bin:/bin"
+          test -x "$JAVA_HOME/bin/javac"
+          isolated_path="$scratch/bin:$JAVA_HOME/bin:/usr/bin:/bin"
           if PATH="$isolated_path" command -v bazel || PATH="$isolated_path" command -v bazelisk; then
             echo "::error::Bazel must be absent from the Roma PATH."
             exit 1
