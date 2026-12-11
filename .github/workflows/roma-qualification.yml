@@ -58,6 +58,7 @@ jobs:
           set -euo pipefail
           scratch=$(mktemp -d "$RUNNER_TEMP/qualification-roma.XXXXXX")
           mkdir "$scratch/home" "$scratch/bin"
+          mkdir "$scratch/go-path" "$scratch/go-build-cache" "$scratch/go-module-cache"
           ln -s "$(command -v gh)" "$scratch/bin/gh"
           test -x "$JAVA_HOME/bin/javac"
           isolated_path="$scratch/bin:$JAVA_HOME/bin:/usr/bin:/bin"
@@ -66,12 +67,18 @@ jobs:
             exit 1
           fi
           printf 'home=%s\npath=%s\n' "$scratch/home" "$isolated_path" >> "$GITHUB_OUTPUT"
+          printf 'go-root=%s\n' "$scratch" >> "$GITHUB_OUTPUT"
       - name: Build and test with published Roma
         id: qualification
         uses: tomato-bazel/setup-tbzl/roma@d4198ff8b1317fa5d1f86e5b2bbe9d2d51d139ab
         env:
           HOME: ${{ steps.environment.outputs.home }}
           PATH: ${{ steps.environment.outputs.path }}
+          GO_REPOSITORY_USE_HOST_CACHE: '1'
+          GOENV: 'off'
+          GOPATH: ${{ steps.environment.outputs.go-root }}/go-path
+          GOCACHE: ${{ steps.environment.outputs.go-root }}/go-build-cache
+          GOMODCACHE: ${{ steps.environment.outputs.go-root }}/go-module-cache
           CC: /usr/bin/gcc
           ROMA_REPOSITORY_INPUT_ROOTS: /usr/bin:/usr/lib:/usr/include:/usr/local/include
         with:
