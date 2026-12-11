@@ -1,0 +1,2 @@
+common --registry=https://registry.tbzl.dev
+common --registry=https://bcr.bazel.build
