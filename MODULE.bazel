@@ -36,12 +36,8 @@ register_toolchains("//go:default_go_client_codegen_toolchain")
 # openapi_go_client should not pull rules_rust / register Rust toolchains). They
 # stay active when rules_openapi is the root module (its own tests + examples).
 #
-# The Rust codegen toolchain is registered in //.bazelrc via --extra_toolchains,
-# NOT here: register_toolchains() in MODULE.bazel propagates to every consumer,
-# which is exactly what we're avoiding. Consumers of the Rust rules add
-# `bazel_dep(name = "rules_rust", ...)`, the crate_universe deps, and register
-# `//rust:default_rust_client_codegen_toolchain` (+ their Rust toolchains)
-# themselves — see the "Install" section of README.md.
+# Register the Rust codegen and compiler toolchains only for this root module.
+# Users of the Rust rules register their own toolchains.
 bazel_dep(name = "rules_jsonschema", version = "0.1.0", dev_dependency = True)
 bazel_dep(name = "rules_rust", version = "0.70.0", dev_dependency = True)
 
@@ -51,6 +47,12 @@ rust.toolchain(
     versions = ["1.95.0"],
 )
 use_repo(rust, "rust_toolchains")
+
+register_toolchains(
+    "@rust_toolchains//:all",
+    "//rust:default_rust_client_codegen_toolchain",
+    dev_dependency = True,
+)
 
 crate = use_extension("@rules_rust//crate_universe:extension.bzl", "crate", dev_dependency = True)
 crate.from_cargo(
