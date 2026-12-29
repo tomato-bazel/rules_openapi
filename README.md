@@ -1,7 +1,8 @@
+<!-- Generated from //docs:README.md.tmpl. Edit that file, then: bazel run //docs:module_readme.write -->
 # rules_openapi
 
 Bazel rules that turn an OpenAPI 3 document into typed code, layered
-on top of [`rules_jsonschema`](https://github.com/fastverk/rules_jsonschema)'s
+on top of [`rules_jsonschema`](https://github.com/tomato-bazel/rules_jsonschema)'s
 plugin contract. The spec is the single source of truth: regenerated
 on every build, plugins live in their target language, swappable via
 Bazel toolchains.
@@ -50,17 +51,16 @@ and the per-plugin flags. See
 
 ## Install
 
-`.bazelrc`:
+Add the registry to `.bazelrc`. Bazel asks registries in order, so keep it first:
 
 ```
 common --registry=https://registry.tbzl.dev/
-common --registry=https://raw.githubusercontent.com/fastverk/bazel-registry/main/
 common --registry=https://bcr.bazel.build/
 ```
 
-`MODULE.bazel`:
+Then in `MODULE.bazel`:
 
-```python
+```starlark
 bazel_dep(name = "rules_openapi", version = "0.4.0")
 ```
 
@@ -116,7 +116,7 @@ referencing them unconditionally). Defaults point at
 rules_openapi's own `@openapi_crates`; downstream consumers using
 their own `crates_universe` instance must thread their crate labels
 through to avoid the trait-identity mismatch that
-[rules_jsonschema documents](https://github.com/fastverk/rules_jsonschema#two-crates_universe-instances):
+[rules_jsonschema documents](https://github.com/tomato-bazel/rules_jsonschema#two-crates_universe-instances):
 
 ```python
 openapi_rust_client(
@@ -275,3 +275,11 @@ bazel test //...
 ## License
 
 MIT.
+
+## API reference
+
+- [`defs.md`](docs/defs.md): `openapi_rust_client`
+- [`go_defs.md`](docs/go_defs.md): `openapi_go_client`
+- [`providers.md`](docs/providers.md): `OpenapiCodegenToolchainInfo`
+- [`toolchains.md`](docs/toolchains.md): `openapi_codegen_toolchain`
+- [`contract_test.md`](docs/contract_test.md): `openapi_plugin_contract_test`
