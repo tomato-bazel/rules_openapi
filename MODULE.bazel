@@ -42,7 +42,6 @@ register_toolchains("//go:default_go_client_codegen_toolchain")
 # `bazel_dep(name = "rules_rust", ...)`, the crate_universe deps, and register
 # `//rust:default_rust_client_codegen_toolchain` (+ their Rust toolchains)
 # themselves — see the "Install" section of README.md.
-bazel_dep(name = "rules_jsonschema", version = "0.1.0", dev_dependency = True)
 bazel_dep(name = "rules_rust", version = "0.70.0", dev_dependency = True)
 
 rust = use_extension("@rules_rust//rust:extensions.bzl", "rust", dev_dependency = True)
@@ -75,4 +74,4 @@ use_repo(openapi_examples, "openapi_keeper_example")
 
 # Dev-only.
 bazel_dep(name = "rules_shell", version = "0.6.1", dev_dependency = True)
-bazel_dep(name = "stardoc", version = "0.7.2", dev_dependency = True)
+bazel_dep(name = "rules_readme", version = "0.0.5", dev_dependency = True)
